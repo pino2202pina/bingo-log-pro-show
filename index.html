@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#160607" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bingo Log Pro" />
+  <meta name="description" content="ビンゴ大会用の番号記録PWAアプリ" />
+  <title>BINGO LOG PRO</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="theater-curtain curtain-left" aria-hidden="true"></div>
+    <div class="theater-curtain curtain-right" aria-hidden="true"></div>
+    <div class="sparkles" aria-hidden="true"></div>
+    <div class="spotlight spotlight-left" aria-hidden="true"></div>
+    <div class="spotlight spotlight-right" aria-hidden="true"></div>
+
+    <main class="screen-frame">
+      <header class="app-header">
+        <p class="eyebrow">GLAMOUR BINGO EXPERIENCE</p>
+        <h1 class="brand-title">BINGO LOG PRO</h1>
+        <p class="brand-subtitle">黒・赤・金を基調にした華やかなビンゴ記録アプリ</p>
+      </header>
+
+      <section id="home-screen" class="page active" data-page="home" aria-label="ホーム画面">
+        <div class="hero-card glow-gold">
+          <p class="section-label">NOW DRAWN</p>
+          <div class="count-orb">
+            <span id="home-count-big">0</span>
+            <small>numbers</small>
+          </div>
+          <p class="count-line">現在の出た数：<strong id="home-count">0</strong>個</p>
+          <p class="hero-caption">豪華なステージのように、進行状況をひと目で確認できます。</p>
+        </div>
+
+        <div class="button-stack home-buttons">
+          <button class="btn btn-gold btn-xl" data-go="record">記録開始</button>
+          <button class="btn btn-red" data-go="history">出た番号一覧を見る</button>
+          <button class="btn btn-dark" data-go="settings">設定</button>
+        </div>
+      </section>
+
+      <section id="record-screen" class="page" data-page="record" aria-label="記録開始画面">
+        <div class="status-grid">
+          <div class="status-card glow-red">
+            <p class="section-label">DRAW COUNT</p>
+            <div class="status-number" id="record-count-big">0</div>
+            <p>現在の出た数：<strong id="record-count">0</strong>個</p>
+          </div>
+          <div class="status-card glow-gold">
+            <p class="section-label">LATEST NUMBER</p>
+            <div class="latest-display" id="last-number">-</div>
+            <p>直前に出た番号</p>
+          </div>
+        </div>
+
+        <div class="button-stack">
+          <button class="btn btn-gold btn-xl" data-go="select">番号を選択する</button>
+          <button class="btn btn-red" data-go="history">出た番号一覧</button>
+          <div class="inline-buttons">
+            <button class="btn btn-dark" id="reset-open-btn">全件リセット</button>
+            <button class="btn btn-outline" data-go="home">ホームへ戻る</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="select-screen" class="page" data-page="select" aria-label="番号選択画面">
+        <div class="panel deluxe-panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-label">NUMBER BOARD</p>
+              <h2>番号選択</h2>
+            </div>
+            <div class="mini-badge">最大 <span id="grid-max-label">75</span></div>
+          </div>
+          <p class="hint">未記録の番号を押すと追加、記録済みの番号を押すと取り消しできます。</p>
+          <div id="number-grid" class="number-grid" aria-label="番号ボード"></div>
+          <button class="btn btn-outline bottom-button" data-go="record">戻る</button>
+        </div>
+      </section>
+
+      <section id="history-screen" class="page" data-page="history" aria-label="履歴画面">
+        <div class="panel deluxe-panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-label">DRAW HISTORY</p>
+              <h2>出た番号一覧</h2>
+            </div>
+            <div class="history-summary"><span id="history-total">0</span>件</div>
+          </div>
+
+          <div class="tabs" role="tablist" aria-label="表示順選択">
+            <button id="tab-draw" class="tab active" data-history-mode="draw" role="tab" aria-selected="true">抽出順</button>
+            <button id="tab-asc" class="tab" data-history-mode="asc" role="tab" aria-selected="false">小さい順</button>
+          </div>
+
+          <div id="history-list" class="history-list" aria-live="polite"></div>
+          <p id="empty-history" class="empty-text">まだ番号が記録されていません。</p>
+          <button class="btn btn-outline bottom-button" data-go="record">戻る</button>
+        </div>
+      </section>
+
+      <section id="settings-screen" class="page" data-page="settings" aria-label="設定画面">
+        <div class="panel deluxe-panel">
+          <div class="panel-head">
+            <div>
+              <p class="section-label">CONFIGURATION</p>
+              <h2>設定</h2>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <p class="setting-title">番号の範囲</p>
+            <label class="choice-card">
+              <input type="radio" name="max-number" value="75" />
+              <span class="choice-main">1〜75</span>
+              <span class="choice-sub">一般的なビンゴ大会向け</span>
+            </label>
+            <label class="choice-card">
+              <input type="radio" name="max-number" value="90" />
+              <span class="choice-main">1〜90</span>
+              <span class="choice-sub">90ボール形式に対応</span>
+            </label>
+          </div>
+
+          <div class="button-stack settings-buttons">
+            <button class="btn btn-gold" id="save-settings-btn">変更を保存する</button>
+            <button class="btn btn-outline" data-go="home">保存せず戻る</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="メインメニュー">
+      <button class="nav-btn active" data-go="home" aria-label="ホーム">
+        <span class="nav-icon">⌂</span>
+        <span>Home</span>
+      </button>
+      <button class="nav-btn" data-go="history" aria-label="履歴">
+        <span class="nav-icon">✦</span>
+        <span>History</span>
+      </button>
+      <button class="nav-btn" data-go="settings" aria-label="設定">
+        <span class="nav-icon">⚙</span>
+        <span>Setting</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <p class="section-label">CONFIRMATION</p>
+      <h2 id="modal-title">確認</h2>
+      <p id="modal-message">実行しますか？</p>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="modal-btn cancel">キャンセル</button>
+        <button id="modal-ok" class="modal-btn confirm">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
